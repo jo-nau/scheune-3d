@@ -92,6 +92,35 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
 .ticks { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
 .note { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
 .note b { color: var(--fg); font-weight: 500; }
+/* Wandfarben */
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.sw { width: 26px; height: 26px; border-radius: 4px; border: 1px solid var(--line); cursor: pointer; padding: 0; background: var(--c, #f4f2ec); }
+.sw[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sw.add { background: transparent; font: inherit; color: var(--muted); font-size: 17px; line-height: 1; }
+.sw.add:hover { border-color: var(--accent); color: var(--fg); }
+.brush { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; min-height: 18px; }
+.brush small { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+.link { font: inherit; font-size: 12px; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.txt, .panel select {
+  font: inherit; font-size: 13px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--panel); color: var(--fg); min-width: 0; width: 100%; box-sizing: border-box;
+}
+.txt:focus-visible, .panel select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cform { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 4px; }
+.crow { display: grid; grid-template-columns: 1fr 38px; gap: 6px; }
+input[type="color"] { width: 38px; height: 30px; padding: 1px; border: 1px solid var(--line); border-radius: 4px; background: none; cursor: pointer; }
+.cmsg { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+.vrow { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; }
+.views button:disabled { opacity: 0.45; cursor: default; border-color: var(--line); }
+.surf summary { cursor: pointer; font-size: 13px; }
+.sgrid { display: grid; grid-template-columns: 1fr repeat(5, 24px); gap: 4px; align-items: center; margin-top: 6px; }
+.sgrid .hd { font-family: var(--font-mono); font-size: 10px; color: var(--muted); text-align: center; }
+.sgrid .lv { grid-column: 1 / -1; font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); margin-top: 6px; }
+.sgrid .rm { text-align: left; font: inherit; font-size: 12.5px; background: none; border: 0; padding: 2px 0; color: var(--fg); cursor: pointer; }
+.sgrid .rm:hover { color: var(--accent); }
+.sgrid .cell { width: 24px; height: 18px; border-radius: 3px; border: 1px solid var(--line); background: var(--c, #f4f2ec); padding: 0; cursor: pointer; }
+.sgrid .cell:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lbl.tip { position: fixed; transform: translate(14px, 16px); pointer-events: none; z-index: 5; }
 .hint {
   position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); text-align: right; line-height: 1.5;
@@ -152,6 +181,40 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
           <button type="button" id="bLink">Link kopieren</button>
         </div>
         <p class="note" id="toolNote" hidden></p>
+      </div>
+
+      <div class="group" id="paintGroup">
+        <div class="height-row"><h2>Wandfarben</h2><span class="height-val" id="paintVal"></span></div>
+        <div class="vrow">
+          <select id="varSel" aria-label="Farbvariante"></select>
+          <span class="views"><button type="button" id="bVarNew" title="Aktuelle Variante als neue Variante kopieren">Kopie</button></span>
+          <span class="views"><button type="button" id="bVarDel" title="Diese Variante löschen">Löschen</button></span>
+        </div>
+        <input type="text" class="txt" id="varName" aria-label="Name der Variante" autocomplete="off">
+        <div class="swatches" id="swatches" role="group" aria-label="Farbpalette"></div>
+        <div class="brush"><span id="brushName"></span><button type="button" class="link" id="bEdit">Bearbeiten</button></div>
+        <form class="cform" id="cForm" hidden>
+          <div class="crow">
+            <input type="text" class="txt" id="cIn" placeholder="RAL 6021 · #89AC76 · 137,172,118" autocomplete="off" spellcheck="false" aria-label="Farbwert">
+            <input type="color" id="cPick" value="#f4f2ec" aria-label="Farbwähler">
+          </div>
+          <input type="text" class="txt" id="cName" placeholder="Name, z. B. Salbei Küche" autocomplete="off" aria-label="Name der Farbe">
+          <span class="cmsg" id="cMsg">RAL-Nummer oder -Name, Hex, RGB oder CSS-Farbe</span>
+          <div class="views">
+            <button type="submit">Übernehmen</button>
+            <button type="button" id="cCancel">Abbrechen</button>
+            <button type="button" id="cDel" hidden>Farbe löschen</button>
+          </div>
+        </form>
+        <div class="views">
+          <button type="button" id="bPaint" aria-pressed="false">Streichen</button>
+          <button type="button" id="bUndo" disabled>Rückgängig</button>
+          <button type="button" id="bReset">Alles weiß</button>
+          <button type="button" id="bList">Malerliste kopieren</button>
+        </div>
+        <p class="note" id="paintNote" hidden></p>
+        <details class="surf"><summary>Flächen nach Räumen</summary><div class="sgrid" id="sgrid"></div></details>
+        <p class="note">Farbe wählen, „Streichen“ einschalten und Wand oder Decke anklicken. Shift+Klick: alle Wände des Raums · Alt+Klick: Farbe aufnehmen · ⌘/Strg+Z: rückgängig. Bildschirmfarben sind nur eine Näherung; entschieden wird am Musteranstrich.</p>
       </div>
 
       <div class="group">
@@ -828,7 +891,114 @@ const fireTex = canvasTex(256, 256, 1, 1, (g, rnd) => {
   g.fillStyle = '#1c0f08';
   for (const [x, y, w, h, a] of [[40, 205, 170, 34, -0.08], [70, 180, 150, 30, 0.12]]) { g.save(); g.translate(x, y); g.rotate(a); g.fillRect(0, 0, w, h); g.restore(); }
 }).t;
-const ceilMat = std(0xf5f3ee, { roughness: 0.95 });
+// ---------- Wandfarben: streichbare Fläche = Raum × Seite (Nord-, Ost-, Süd-, Westwand, Decke) ----------
+// Räume als Rechtecke in Plan-Punkten [x0, y0, x1, y1, Geschoss?]. Ein Bildpunkt auf Putz schaut 8 cm entlang seiner
+// Flächennormale in den Raum: das Rechteck dort ergibt den Raum, die Richtung der Normale die Seite. Laibungen und
+// Außenflächen landen in keinem Raum und bleiben unverändert. pri: wird vor den übrigen Rechtecken geprüft.
+// Den großen Raum Wohnen · Kochen · Essen teilen die Holzstützen (x 1155,25 / 1399) in drei Zonen.
+const ROOMS = [
+  { id: 'wohnen', n: 'Wohnen', l: 'EG', r: [[931.4, 551.6, 1155.25, 774.8]] },
+  { id: 'essen', n: 'Essen', l: 'EG', r: [[1155.25, 551.6, 1399, 776.5]] },
+  { id: 'kueche', n: 'Küche', l: 'EG', r: [[1399, 551.6, 1641.2, 852.6]] },
+  { id: 'speis', n: 'Speisekammer', l: 'EG', pri: true, r: [[1405.5, 783.1, 1494.6, 901.9]] },
+  { id: 'diele1', n: 'Diele 01', l: 'EG', r: [[1161.7, 781.5, 1392.5, 875]] },
+  { id: 'diele2', n: 'Diele 02', l: 'EG', r: [[1043.1, 783.3, 1161.7, 895.4]] },
+  { id: 'bad1', n: 'Bad 01', l: 'EG', r: [[931.4, 783.3, 1034.6, 895.4]] },
+  { id: 'buero', n: 'Büro / Gast', l: 'EG', r: [[931.4, 903.9, 1148.7, 1071]] },
+  { id: 'garten', n: 'Gartenzimmer', l: 'EG', r: [[1405.5, 861.1, 1641.2, 1071]] },
+  { id: 'treppe', n: 'Eingang · Treppe', l: 'alle', r: [[1161.7, 912.6, 1392.5, 1071], [1161.7, 875, 1392.5, 912.6, 'EG']] },
+  { id: 'kind', n: 'Kind', l: 'OG', r: [[922.6, 550.7, 1148.6, 774.8]] },
+  { id: 'diele3', n: 'Diele 03', l: 'OG', r: [[1161.9, 550.7, 1392.4, 848.5], [922.6, 783.3, 1161.9, 849.4]] },
+  { id: 'eing2', n: 'Eingangsbereich 02', l: 'OG', r: [[1161.9, 853.5, 1392.4, 912.6]] },
+  { id: 'arbeiten', n: 'Arbeiten', l: 'OG', r: [[1405.6, 550.7, 1641.4, 720.8]] },
+  { id: 'schlafen', n: 'Schlafen', l: 'OG', r: [[1405.6, 731.0, 1641.4, 1071.3]] },
+  { id: 'bad2', n: 'Bad 02', l: 'OG', r: [[922.6, 857.9, 1148.6, 1071.3]] },
+];
+const SIDES = ['Nordwand', 'Ostwand', 'Südwand', 'Westwand', 'Decke'], SIDE_KEY = 'NOSWD';
+const NSURF = ROOMS.length * 5;
+const surfKey = (k) => ROOMS[Math.floor(k / 5)].id + '-' + SIDE_KEY[k % 5];
+const surfIndex = Object.fromEntries(Array.from({ length: NSURF }, (_, k) => [surfKey(k), k]));
+const PRECTS = (() => {
+  const split = EG_H + DECKE / 2, top = EG_H + DECKE + 2.45, out = [];
+  for (const pass of [true, false]) ROOMS.forEach((rm, i) => {
+    if (!!rm.pri !== pass) return;
+    for (const [x0, y0, x1, y1, l = rm.l] of rm.r) {
+      const [h0, h1] = l === 'EG' ? [-3, split] : l === 'OG' ? [split, top] : [-3, top];
+      out.push({ u0: X(x0), v0: Z(y0), u1: X(x1), v1: Z(y1), h0, h1, i });
+    }
+  });
+  return out;
+})();
+function roomAt(q) {
+  for (const r of PRECTS) if (q.x > r.u0 && q.x < r.u1 && q.z > r.v0 && q.z < r.v1 && q.y > r.h0 && q.y < r.h1) return r.i;
+  return -1;
+}
+// Normale zeigt in den Raum: nach Norden (+z) = Wand auf der Südseite, nach Westen (+x) = Wand auf der Ostseite
+function sideOf(n) {
+  if (n.y < -0.7) return 4;
+  if (Math.abs(n.y) > 0.3) return -1;
+  return Math.abs(n.z) > Math.abs(n.x) ? (n.z > 0 ? 2 : 0) : (n.x > 0 ? 1 : 3);
+}
+const PU = {
+  uPR: { value: PRECTS.map((r) => new THREE.Vector4(r.u0, r.v0, r.u1, r.v1)) },
+  uPE: { value: PRECTS.map((r) => new THREE.Vector3(r.h0, r.h1, r.i)) },
+  uPC: { value: Array.from({ length: NSURF }, () => new THREE.Vector4(1, 1, 1, 0)) },   // rgb linear, w = gestrichen
+  uHov: { value: -1 },     // hervorgehobene Fläche
+  uHovR: { value: -1 },    // hervorgehobener Raum (alle Wände)
+};
+const PAINT_GLSL = `{
+  vec3 pn = normalize(vPN);
+  vec3 pq = vPW + pn * 0.08;
+  int pr = -1;
+  for (int i = 0; i < NRECT; i++) {
+    vec4 r = uPR[i]; vec3 e = uPE[i];
+    if (pq.x > r.x && pq.x < r.z && pq.z > r.y && pq.z < r.w && pq.y > e.x && pq.y < e.y) { pr = int(e.z + 0.5); break; }
+  }
+  if (pr >= 0) {
+    int ps = -1;
+    if (pn.y < -0.7) ps = 4;
+    else if (abs(pn.y) < 0.3) ps = abs(pn.z) > abs(pn.x) ? (pn.z > 0.0 ? 2 : 0) : (pn.x > 0.0 ? 1 : 3);
+    if (ps >= 0) {
+      int pk = pr * 5 + ps;
+      vec4 pc = uPC[pk];
+      if (pc.w > 0.5) diffuseColor.rgb = pc.rgb;
+      if (abs(float(pk) - uHov) < 0.5 || (ps < 4 && abs(float(pr) - uHovR) < 0.5)) {
+        float st = step(0.5, fract((vPW.x + vPW.y - vPW.z) * 3.0));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.42, 0.1), 0.22 + 0.2 * st);
+      }
+    }
+  }
+}`;
+function paintable(m) {
+  m.userData.paint = true;
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, PU);
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vPW;\nvarying vec3 vPN;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvPW = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvPN = normalize(mat3(modelMatrix) * objectNormal);');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\n#define NRECT ${PRECTS.length}\n#define NSURF ${NSURF}\nuniform vec4 uPR[NRECT];\nuniform vec3 uPE[NRECT];\nuniform vec4 uPC[NSURF];\nuniform float uHov;\nuniform float uHovR;\nvarying vec3 vPW;\nvarying vec3 vPN;`)
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + PAINT_GLSL);
+  };
+  m.customProgramCacheKey = () => 'wandfarbe';
+  return m;
+}
+paintable(mat.plaster);
+const ceilMat = paintable(std(0xf5f3ee, { roughness: 0.95 }));
+const ogCeilMat = paintable(new THREE.MeshStandardMaterial({ color: 0xf5f3ee, roughness: 0.95, shadowSide: THREE.DoubleSide }));
+const ovenMat = std(0xf1efe9);   // Ofenputz: gehört nicht zu den Wandflächen
+
+// RAL Classic als Bildschirmnäherung (sRGB), Nummer → [Hex, Name]
+const RAL = Object.fromEntries(('1000 BEBD7F Grünbeige|1001 C2B078 Beige|1002 C6A664 Sandgelb|1003 E5BE01 Signalgelb|1004 CDA434 Goldgelb|1005 A98307 Honiggelb|1006 E4A010 Maisgelb|1007 DC9D00 Narzissengelb|1011 8A6642 Braunbeige|1012 C7B446 Zitronengelb|1013 EAE6CA Perlweiß|1014 E1CC4F Elfenbein|1015 E6D690 Hellelfenbein|1016 EDFF21 Schwefelgelb|1017 F5D033 Safrangelb|1018 F8F32B Zinkgelb|1019 9E9764 Graubeige|1020 999950 Olivgelb|1021 F3DA0B Rapsgelb|1023 FAD201 Verkehrsgelb|1024 AEA04B Ockergelb|1027 9D9101 Currygelb|1028 F4A900 Melonengelb|1032 D6AE01 Ginstergelb|1033 F3A505 Dahliengelb|1034 EFA94A Pastellgelb|1035 6A5D4D Perlbeige|1036 705335 Perlgold|1037 F39F18 Sonnengelb|'
+  + '2000 ED760E Gelborange|2001 C93C20 Rotorange|2002 CB2821 Blutorange|2003 FF7514 Pastellorange|2004 F44611 Reinorange|2008 F75E25 Hellrotorange|2009 F54021 Verkehrsorange|2010 D84B20 Signalorange|2011 EC7C26 Tieforange|2012 E55137 Lachsorange|2013 C35831 Perlorange|'
+  + '3000 AF2B1E Feuerrot|3001 A52019 Signalrot|3002 A2231D Karminrot|3003 9B111E Rubinrot|3004 75151E Purpurrot|3005 5E2129 Weinrot|3007 412227 Schwarzrot|3009 642424 Oxidrot|3011 781F19 Braunrot|3012 C1876B Beigerot|3013 A12312 Tomatenrot|3014 D36E70 Altrosa|3015 EA899A Hellrosa|3016 B32821 Korallenrot|3017 E63244 Rosé|3018 D53032 Erdbeerrot|3020 CC0605 Verkehrsrot|3022 D95030 Lachsrot|3027 C51D34 Himbeerrot|3028 CB3234 Reinrot|3031 B32428 Orientrot|3032 721422 Perlrubinrot|3033 B44C43 Perlrosa|'
+  + '4001 6D3F5B Rotlila|4002 922B3E Rotviolett|4003 DE4C8A Erikaviolett|4004 641C34 Bordeauxviolett|4005 6C4675 Blaulila|4006 A03472 Verkehrspurpur|4007 4A192C Purpurviolett|4008 924E7D Signalviolett|4009 A18594 Pastellviolett|4010 CF3476 Telemagenta|4011 8673A1 Perlviolett|4012 6C6874 Perlbrombeer|'
+  + '5000 354D73 Violettblau|5001 1F3438 Grünblau|5002 20214F Ultramarinblau|5003 1D1E33 Saphirblau|5004 18171C Schwarzblau|5005 1E2460 Signalblau|5007 3E5F8A Brillantblau|5008 26252D Graublau|5009 025669 Azurblau|5010 0E294B Enzianblau|5011 231A24 Stahlblau|5012 3B83BD Lichtblau|5013 1E213D Kobaltblau|5014 606E8C Taubenblau|5015 2271B3 Himmelblau|5017 063971 Verkehrsblau|5018 3F888F Türkisblau|5019 1B5583 Capriblau|5020 1D334A Ozeanblau|5021 256D7B Wasserblau|5022 252850 Nachtblau|5023 49678D Fernblau|5024 5D9B9B Pastellblau|5025 2A6478 Perlenzian|5026 102C54 Perlnachtblau|'
+  + '6000 316650 Patinagrün|6001 287233 Smaragdgrün|6002 2D572C Laubgrün|6003 424632 Olivgrün|6004 1F3A3D Blaugrün|6005 2F4538 Moosgrün|6006 3E3B32 Grauoliv|6007 343B29 Flaschengrün|6008 39352A Braungrün|6009 31372B Tannengrün|6010 35682D Grasgrün|6011 587246 Resedagrün|6012 343E40 Schwarzgrün|6013 6C7156 Schilfgrün|6014 47402E Gelboliv|6015 3B3C36 Schwarzoliv|6016 1E5945 Türkisgrün|6017 4C9141 Maigrün|6018 57A639 Gelbgrün|6019 BDECB6 Weißgrün|6020 2E3A23 Chromoxidgrün|6021 89AC76 Blassgrün|6022 25221B Braunoliv|6024 308446 Verkehrsgrün|6025 3D642D Farngrün|6026 015D52 Opalgrün|6027 84C3BE Lichtgrün|6028 2C5545 Kieferngrün|6029 20603D Minzgrün|6032 317F43 Signalgrün|6033 497E76 Minttürkis|6034 7FB5B5 Pastelltürkis|6035 1C542D Perlgrün|6036 193737 Perlopalgrün|6037 008F39 Reingrün|'
+  + '7000 78858B Fehgrau|7001 8A9597 Silbergrau|7002 7E7B52 Olivgrau|7003 6C7059 Moosgrau|7004 969992 Signalgrau|7005 646B63 Mausgrau|7006 6D6552 Beigegrau|7008 6A5F31 Khakigrau|7009 4D5645 Grüngrau|7010 4C514A Zeltgrau|7011 434B4D Eisengrau|7012 4E5754 Basaltgrau|7013 464531 Braungrau|7015 434750 Schiefergrau|7016 293133 Anthrazitgrau|7021 23282B Schwarzgrau|7022 332F2C Umbragrau|7023 686C5E Betongrau|7024 474A51 Graphitgrau|7026 2F353B Granitgrau|7030 8B8C7A Steingrau|7031 474B4E Blaugrau|7032 B8B799 Kieselgrau|7033 7D8471 Zementgrau|7034 8F8B66 Gelbgrau|7035 D7D7D7 Lichtgrau|7036 7F7679 Platingrau|7037 7D7F7D Staubgrau|7038 B5B8B1 Achatgrau|7039 6C6960 Quarzgrau|7040 9DA1AA Fenstergrau|7042 8D948D Verkehrsgrau A|7043 4E5452 Verkehrsgrau B|7044 CAC4B0 Seidengrau|7045 909090 Telegrau 1|7046 82898F Telegrau 2|7047 D0D0D0 Telegrau 4|7048 898176 Perlmausgrau|'
+  + '8000 826C34 Grünbraun|8001 955F20 Ockerbraun|8002 6C3B2A Signalbraun|8003 734222 Lehmbraun|8004 8E402A Kupferbraun|8007 59351F Rehbraun|8008 6F4F28 Olivbraun|8011 5B3A29 Nussbraun|8012 592321 Rotbraun|8014 382C1E Sepiabraun|8015 633A34 Kastanienbraun|8016 4C2F27 Mahagonibraun|8017 45322E Schokoladenbraun|8019 403A3A Graubraun|8022 212121 Schwarzbraun|8023 A65E2E Orangebraun|8024 79553D Beigebraun|8025 755C48 Blassbraun|8028 4E3B31 Terrabraun|8029 763C28 Perlkupfer|'
+  + '9001 FDF4E3 Cremeweiß|9002 E7EBDA Grauweiß|9003 F4F4F4 Signalweiß|9004 282828 Signalschwarz|9005 0A0A0A Tiefschwarz|9006 A5A5A5 Weißaluminium|9007 8F8F8F Graualuminium|9010 FFFFFF Reinweiß|9011 1C1C1C Graphitschwarz|9016 F6F6F6 Verkehrsweiß|9017 1E1E1E Verkehrsschwarz|9018 D7D7D7 Papyrusweiß|9022 9C9C9C Perlhellgrau|9023 828282 Perldunkelgrau')
+  .split('|').map((e) => { const [k, h, ...n] = e.split(' '); return [k, ['#' + h, n.join(' ')]]; }));
 
 // Wand-WC, lokal: Wand bei z = 0, Schüssel nach +z; dazu Betätigungsplatte
 function wcHung() {
@@ -1499,7 +1669,7 @@ function buildOG(H) {
   // Decke OG (Gipskarton): nur von unten sichtbar, damit man von oben ins Geschoss schauen kann
   if (!state.cut) {
     const cw = X(1663.9) - X(905.3), cd = Z(1088.3) - Z(516.6);
-    ogCeil = new THREE.Mesh(new THREE.PlaneGeometry(cw, cd), new THREE.MeshStandardMaterial({ color: 0xf5f3ee, roughness: 0.95, shadowSide: THREE.DoubleSide }));
+    ogCeil = new THREE.Mesh(new THREE.PlaneGeometry(cw, cd), ogCeilMat);
     ogCeil.rotation.x = Math.PI / 2;
     ogCeil.position.set(X(905.3) + cw / 2, ff + LRH, Z(516.6) + cd / 2);
     ogCeil.receiveShadow = true;
@@ -1919,10 +2089,10 @@ function build() {
   const kachel = std(0x1f5c54, { roughness: 0.35 });
   const fire = new THREE.MeshStandardMaterial({ color: 0x120703, emissive: 0xffffff, emissiveMap: fireTex, emissiveIntensity: 1.7, roughness: 0.3 });
   // Feuertisch: 120 breit, frei bis zur Rückwand durchgehend
-  box(oW, oWall - ocm(75), oE, oWall, 0, 0.38, mat.plaster);                              // Sockel / Feuertisch
+  box(oW, oWall - ocm(75), oE, oWall, 0, 0.38, ovenMat);                              // Sockel / Feuertisch
   box(oW - 1.1, oWall - ocm(77), oE + 1.1, oWall, 0.38, 0.42, kachel);                    // Feuertisch-Abdeckung
   const kE = oE - ocm(10.9), kW = kE - ocm(70.4), kS = oWall - ocm(72);
-  box(kW, kS, kE, zug, 0.42, 1.47, mat.plaster);                                          // Korpus
+  box(kW, kS, kE, zug, 0.42, 1.47, ovenMat);                                          // Korpus
   box(kW - 1.1, kS - 1.1, kE + 1.1, zug, 1.47, 1.52, kachel);                             // Korpus-Abdeckung
   const oTop = cutEG() ? CUT : H;
   box(kW - 0.4, kS - 0.9, kW + ocm(64), kS, 0.46, 1.10, mat.black);                       // Feuerraumrahmen vorn
@@ -1930,8 +2100,8 @@ function build() {
   box(kW - 0.9, kS - 0.4, kW, kS + ocm(24), 0.46, 1.10, mat.black);                       // Eckscheibe Rahmen
   box(kW - 1.0, kS + ocm(1), kW - 0.9, kS + ocm(22), 0.48, 1.08, fire, false);            // Eckscheibe zur Feuertisch-Seite
   box(kW, zug, kE, oWall, 0.42, oTop, mat.tile);                                          // Zugsystem hinter dem Korpus an der Wand
-  if (oTop > 1.52) box(kW, kS + ocm(10), kW + ocm(45), zug, 1.52, oTop, mat.plaster);     // Säule über dem Korpus (Ecksystem + Deckenzug)
-  if (!cutEG()) box(kW, zug, kE, oWall, H - 0.3, H, mat.plaster);                         // Verkofferung Abgas unter der Decke
+  if (oTop > 1.52) box(kW, kS + ocm(10), kW + ocm(45), zug, 1.52, oTop, ovenMat);     // Säule über dem Korpus (Ecksystem + Deckenzug)
+  if (!cutEG()) box(kW, zug, kE, oWall, H - 0.3, H, ovenMat);                         // Verkofferung Abgas unter der Decke
   { const fl = new THREE.PointLight(0xff9a4a, 1.6, 4.5, 1.6); fl.position.set(X(kW) + 0.3, 0.8, Z(kS) - 0.35); cur.add(fl); }
   box(931.4, 551.6, 1141.1, 569.8, 0, 0.4, mat.oak);                                      // Fensterbank als Sitzbank (Grundriss)
   box(WIN.sEG[0].a, 543.4, WIN.sEG[0].b, 551.6, 0.36, 0.4, mat.oak);
@@ -2207,7 +2377,8 @@ document.getElementById('bWalk').addEventListener('click', () => setWalk(!walk.o
 addEventListener('keydown', (e) => {
   const el = e.target, field = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
   if (field && el.type !== 'checkbox' && el.type !== 'range') return;
-  if (e.key === 'Escape') { if (measure.on) setMeasure(false); else if (walk.on) setWalk(false); return; }
+  if (e.key === 'Escape') { if (!$('cForm').hidden) closeForm(); else if (paint.on) setPaint(false); else if (measure.on) setMeasure(false); else if (walk.on) setWalk(false); return; }
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { if (undoPaint()) e.preventDefault(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
   if (k === 'l') { setLights(!state.lights); return; }
@@ -2261,6 +2432,7 @@ function drawMeasure() {
   }
 }
 function setMeasure(on) {
+  if (on && paint.on) setPaint(false);
   measure.on = on;
   document.getElementById('bMeasure').setAttribute('aria-pressed', String(on));
   stageEl.classList.toggle('tool', on);
@@ -2288,6 +2460,333 @@ function placeMeasure() {
   measure.label.style.top = ((1 - tmp.y) / 2 * innerHeight - 22).toFixed(1) + 'px';
 }
 
+// ---------- Wandfarben: Palette, Varianten, Streichen per Klick oder Liste ----------
+// Ohne Eintrag ist eine Fläche weiß wie geplant. Gespeichert wird im Browser und im Link (p=), nicht in dieser Datei.
+const PAINT_KEY = 'scheune3d-wandfarben';
+const paint = { on: false, palette: [], variants: [{ name: 'Variante A', s: {} }], vi: 0, brush: 'w', edit: null, undo: [] };
+const $ = (id) => document.getElementById(id);
+const palById = (id) => paint.palette.find((c) => c.id === id);
+const curS = () => paint.variants[paint.vi].s;
+const WHITE_SW = '#f4f2ec';
+const snapPaint = () => JSON.stringify({ c: paint.palette, v: paint.variants, i: paint.vi });
+function loadPaint(o) {
+  if (!o || !Array.isArray(o.c) || !Array.isArray(o.v) || !o.v.length) return false;
+  const pal = o.c.filter((c) => c && typeof c.id === 'string' && /^#[0-9A-F]{6}$/i.test(c.hex))
+    .map((c) => ({ id: c.id, name: String(c.name || c.hex).slice(0, 60), hex: c.hex.toUpperCase(), code: String(c.code || '').slice(0, 40) }));
+  const ids = new Set(pal.map((c) => c.id));
+  const vars = o.v.map((v, n) => {
+    const s = {};
+    for (const [k, id] of Object.entries((v && v.s) || {})) if (k in surfIndex && ids.has(id)) s[k] = id;
+    return { name: String((v && v.name) || 'Variante ' + (n + 1)).slice(0, 60), s };
+  });
+  paint.palette = pal; paint.variants = vars;
+  paint.vi = Math.min(Math.max(0, o.i | 0), vars.length - 1);
+  if (paint.brush !== 'w' && !ids.has(paint.brush)) paint.brush = 'w';
+  return true;
+}
+const hasPaint = () => paint.palette.length > 0 || paint.variants.some((v) => Object.keys(v.s).length) || paint.variants.length > 1;
+const b64 = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = (str) => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), (ch) => ch.charCodeAt(0)));
+function encodePaint() {
+  return b64(JSON.stringify({ c: paint.palette.map((c) => [c.id, c.name, c.hex, c.code]), v: paint.variants.map((v) => [v.name, v.s]), i: paint.vi }));
+}
+function decodePaint(str) {
+  try {
+    const o = JSON.parse(unb64(str));
+    return loadPaint({ c: o.c.map(([id, name, hex, code]) => ({ id, name, hex, code })), v: o.v.map(([name, s]) => ({ name, s })), i: o.i });
+  } catch (e) { return false; }
+}
+function savePaint() { try { localStorage.setItem(PAINT_KEY, snapPaint()); } catch (e) { /* ohne Speicher: nur im Link */ } }
+function applyPaint() {
+  const s = curS(), c = new THREE.Color();
+  for (const v of PU.uPC.value) v.w = 0;
+  for (const [key, id] of Object.entries(s)) {
+    const k = surfIndex[key], col = palById(id);
+    if (k === undefined || !col) continue;
+    c.set(col.hex);
+    PU.uPC.value[k].set(c.r, c.g, c.b, 1);
+  }
+}
+function commitPaint() { applyPaint(); savePaint(); renderPaintUI(); }
+// Änderung mit Rückgängig-Schritt; fn gibt false zurück, wenn sich nichts geändert hat
+function mutate(fn) {
+  const before = snapPaint();
+  if (fn() === false) return;
+  paint.undo.push(before);
+  if (paint.undo.length > 60) paint.undo.shift();
+  commitPaint();
+}
+function undoPaint() {
+  const s = paint.undo.pop();
+  if (!s) return false;
+  loadPaint(JSON.parse(s));
+  commitPaint();
+  pnote('Rückgängig gemacht.');
+  return true;
+}
+function setSurfs(keys, id) {
+  const s = curS();
+  let changed = false;
+  for (const key of keys) {
+    if (id === 'w') { if (s[key]) { delete s[key]; changed = true; } }
+    else if (s[key] !== id) { s[key] = id; changed = true; }
+  }
+  return changed;
+}
+const wallKeys = (ri) => [0, 1, 2, 3].map((sd) => surfKey(ri * 5 + sd));
+const surfName = (k) => ROOMS[Math.floor(k / 5)].n + ' · ' + SIDES[k % 5];
+const colName = (id) => id === 'w' ? 'Weiß (ungestrichen)' : (palById(id) || {}).name || '';
+function pnote(t) { const el = $('paintNote'); el.textContent = t || ''; el.hidden = !t; }
+
+// Farbangabe lesen: RAL-Nummer oder -Name, Hex, RGB-Werte oder jede CSS-Farbe (Name, hsl(), …)
+function parseColor(str) {
+  const s = str.trim();
+  if (!s) return null;
+  const toHex = (v) => '#' + v.map((x) => Math.round(x).toString(16).padStart(2, '0')).join('').toUpperCase();
+  let m = s.match(/^(?:ral\s*)?(\d{4})$/i);
+  if (m) return RAL[m[1]] ? { hex: RAL[m[1]][0], code: 'RAL ' + m[1], name: RAL[m[1]][1] } : null;
+  const low = s.toLowerCase().replace(/^ral\s*/, '');
+  for (const [k, [hex, name]] of Object.entries(RAL)) if (name.toLowerCase() === low) return { hex, code: 'RAL ' + k, name };
+  m = s.match(/^#?([0-9a-f]{6}|[0-9a-f]{3})$/i);
+  if (m) { const h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1]; return { hex: '#' + h.toUpperCase() }; }
+  m = s.match(/^(?:rgb\s*\(\s*)?(\d{1,3})\s*[,; ]\s*(\d{1,3})\s*[,; ]\s*(\d{1,3})\s*\)?$/i);
+  if (m) { const v = m.slice(1, 4).map(Number); return v.every((x) => x <= 255) ? { hex: toHex(v) } : null; }
+  if (window.CSS && CSS.supports('color', s)) {
+    const g = document.createElement('canvas').getContext('2d');
+    g.fillStyle = '#000'; g.fillStyle = s;
+    const f = g.fillStyle;
+    if (/^#[0-9a-f]{6}$/i.test(f)) return { hex: f.toUpperCase() };
+    m = f.match(/rgba?\(\s*([\d.]+)\D+([\d.]+)\D+([\d.]+)/);
+    if (m) return { hex: toHex(m.slice(1, 4).map(Number)) };
+  }
+  return null;
+}
+
+// Palette und Variantenwahl
+function renderPaintUI() {
+  const sw = $('swatches');
+  sw.replaceChildren();
+  const mk = (id, hex, title) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sw'; b.style.setProperty('--c', hex);
+    b.title = title; b.setAttribute('aria-label', title);
+    b.setAttribute('aria-pressed', String(paint.brush === id));
+    b.addEventListener('click', () => { if (paint.brush === id && id !== 'w') openForm(id); else { paint.brush = id; renderPaintUI(); } });
+    sw.appendChild(b);
+  };
+  mk('w', WHITE_SW, 'Weiß (ungestrichen)');
+  for (const c of paint.palette) mk(c.id, c.hex, c.name + (c.code ? ' · ' + c.code : '') + ' · ' + c.hex);
+  const add = document.createElement('button');
+  add.type = 'button'; add.className = 'sw add'; add.textContent = '+'; add.title = 'Farbe hinzufügen'; add.setAttribute('aria-label', 'Farbe hinzufügen');
+  add.addEventListener('click', () => openForm('new'));
+  sw.appendChild(add);
+  const b = palById(paint.brush);
+  $('brushName').replaceChildren(document.createTextNode(b ? b.name + ' ' : 'Weiß (ungestrichen)'));
+  if (b) { const sm = document.createElement('small'); sm.textContent = [b.code, b.hex].filter(Boolean).join(' · '); $('brushName').appendChild(sm); }
+  $('bEdit').hidden = !b;
+  const sel = $('varSel');
+  sel.replaceChildren(...paint.variants.map((v, i) => new Option(v.name, String(i), false, i === paint.vi)));
+  if (document.activeElement !== $('varName')) $('varName').value = paint.variants[paint.vi].name;
+  $('bVarDel').disabled = paint.variants.length < 2;
+  $('bUndo').disabled = !paint.undo.length;
+  const s = curS(), n = Object.keys(s).length, used = new Set(Object.values(s)).size;
+  $('paintVal').textContent = n ? `${used} ${used === 1 ? 'Farbe' : 'Farben'} · ${n} ${n === 1 ? 'Fläche' : 'Flächen'}` : 'alles weiß';
+  for (const cell of document.querySelectorAll('#sgrid .cell')) {
+    const k = +cell.dataset.k, id = s[surfKey(k)], col = palById(id);
+    cell.style.setProperty('--c', col ? col.hex : WHITE_SW);
+    cell.title = surfName(k) + ': ' + colName(id || 'w');
+  }
+}
+
+// Formular: neue Farbe oder bestehende bearbeiten
+function openForm(id) {
+  paint.edit = id;
+  const c = id === 'new' ? null : palById(id);
+  $('cForm').hidden = false;
+  $('cIn').value = c ? (c.code || c.hex) : '';
+  $('cName').value = c ? c.name : '';
+  $('cPick').value = c ? c.hex.toLowerCase() : '#f4f2ec';
+  $('cDel').hidden = !c;
+  formPreview();
+  $('cIn').focus();
+}
+function closeForm() { paint.edit = null; $('cForm').hidden = true; }
+let formColor = null;
+function formPreview() {
+  const v = $('cIn').value;
+  formColor = v.trim() ? parseColor(v) : { hex: $('cPick').value.toUpperCase() };
+  const msg = $('cMsg');
+  if (!formColor) { msg.textContent = 'Nicht erkannt. Beispiele: RAL 6021, Blassgrün, #89AC76, 137,172,118'; return; }
+  $('cPick').value = formColor.hex.toLowerCase();
+  msg.textContent = [formColor.code, formColor.name, formColor.hex].filter(Boolean).join(' · ') + (formColor.code ? ' (Bildschirmnäherung)' : '');
+}
+$('cIn').addEventListener('input', formPreview);
+$('cPick').addEventListener('input', () => { $('cIn').value = $('cPick').value.toUpperCase(); formPreview(); });
+$('cCancel').addEventListener('click', closeForm);
+$('cForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!formColor) { $('cIn').focus(); return; }
+  const col = formColor, name = $('cName').value.trim() || (col.code ? col.code + (col.name ? ' ' + col.name : '') : col.hex);
+  const editId = paint.edit;
+  mutate(() => {
+    if (editId === 'new') {
+      const id = String(paint.palette.reduce((m, c) => Math.max(m, +c.id || 0), 0) + 1);
+      paint.palette.push({ id, name, hex: col.hex, code: col.code || '' });
+      paint.brush = id;
+    } else {
+      const c = palById(editId);
+      if (!c) return false;
+      Object.assign(c, { name, hex: col.hex, code: col.code || '' });
+    }
+  });
+  closeForm();
+  if (!paint.on) setPaint(true);
+});
+$('cDel').addEventListener('click', () => {
+  const id = paint.edit, c = palById(id);
+  if (!c) return;
+  const n = paint.variants.reduce((a, v) => a + Object.values(v.s).filter((x) => x === id).length, 0);
+  mutate(() => {
+    paint.palette = paint.palette.filter((x) => x !== c);
+    for (const v of paint.variants) for (const k of Object.keys(v.s)) if (v.s[k] === id) delete v.s[k];
+    if (paint.brush === id) paint.brush = 'w';
+  });
+  closeForm();
+  pnote(`„${c.name}“ gelöscht${n ? `, ${n} ${n === 1 ? 'Fläche ist' : 'Flächen sind'} wieder weiß` : ''}. Rückgängig mit ⌘/Strg+Z.`);
+});
+$('bEdit').addEventListener('click', () => openForm(paint.brush));
+
+// Varianten
+$('varSel').addEventListener('change', (e) => { paint.vi = +e.target.value; commitPaint(); });
+$('varName').addEventListener('input', (e) => {
+  paint.variants[paint.vi].name = e.target.value.slice(0, 60) || 'Variante';
+  savePaint();
+  $('varSel').options[paint.vi].text = paint.variants[paint.vi].name;
+});
+$('varName').addEventListener('change', () => renderPaintUI());
+$('bVarNew').addEventListener('click', () => mutate(() => {
+  const used = new Set(paint.variants.map((v) => v.name));
+  let ch = 65; while (used.has('Variante ' + String.fromCharCode(ch)) && ch < 90) ch++;
+  paint.variants.push({ name: 'Variante ' + String.fromCharCode(ch), s: { ...curS() } });
+  paint.vi = paint.variants.length - 1;
+}));
+$('bVarDel').addEventListener('click', () => mutate(() => {
+  if (paint.variants.length < 2) return false;
+  paint.variants.splice(paint.vi, 1);
+  paint.vi = Math.max(0, paint.vi - 1);
+}));
+$('bReset').addEventListener('click', () => mutate(() => {
+  if (!Object.keys(curS()).length) return false;
+  paint.variants[paint.vi].s = {};
+}));
+$('bUndo').addEventListener('click', undoPaint);
+
+// Liste der Flächen nach Räumen
+(() => {
+  const g = $('sgrid');
+  const hd = (t) => { const s = document.createElement('span'); s.className = 'hd'; s.textContent = t; g.appendChild(s); };
+  hd(''); for (const t of ['N', 'O', 'S', 'W', 'D']) hd(t);
+  let lvl = null;
+  ROOMS.forEach((rm, ri) => {
+    const l = rm.l === 'OG' ? 'OG' : 'EG';
+    if (l !== lvl) { lvl = l; const s = document.createElement('span'); s.className = 'lv'; s.textContent = l === 'EG' ? 'ERDGESCHOSS' : 'OBERGESCHOSS'; g.appendChild(s); }
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'rm'; b.textContent = rm.n; b.title = 'Alle vier Wände mit der gewählten Farbe';
+    b.addEventListener('click', () => mutate(() => setSurfs(wallKeys(ri), paint.brush)));
+    b.addEventListener('pointerenter', () => { PU.uHovR.value = ri; });
+    b.addEventListener('pointerleave', () => { PU.uHovR.value = -1; });
+    g.appendChild(b);
+    for (let sd = 0; sd < 5; sd++) {
+      const k = ri * 5 + sd, c = document.createElement('button');
+      c.type = 'button'; c.className = 'cell'; c.dataset.k = k; c.setAttribute('aria-label', surfName(k));
+      c.addEventListener('click', (e) => {
+        if (e.altKey) { paint.brush = curS()[surfKey(k)] || 'w'; renderPaintUI(); return; }
+        mutate(() => setSurfs([surfKey(k)], paint.brush));
+      });
+      c.addEventListener('pointerenter', () => { PU.uHov.value = k; });
+      c.addEventListener('pointerleave', () => { PU.uHov.value = -1; });
+      g.appendChild(c);
+    }
+  });
+})();
+
+// Malerliste: Farben mit den Flächen der aktuellen Variante
+$('bList').addEventListener('click', async () => {
+  const s = curS(), v = paint.variants[paint.vi];
+  const lines = [`Wandfarben – ${v.name} (Stand ${new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })})`, ''];
+  for (const c of paint.palette) {
+    const ks = Object.keys(s).filter((k) => s[k] === c.id).map((k) => surfIndex[k]).sort((a, b) => a - b);
+    if (!ks.length) continue;
+    lines.push(`${c.name}${c.code ? ' – ' + c.code : ''} (${c.hex})`);
+    const byRoom = new Map();
+    for (const k of ks) { const rm = ROOMS[Math.floor(k / 5)]; if (!byRoom.has(rm)) byRoom.set(rm, []); byRoom.get(rm).push(SIDES[k % 5]); }
+    for (const [rm, sides] of byRoom) lines.push(`  ${rm.l === 'OG' ? 'OG' : 'EG'} ${rm.n}: ${sides.join(', ')}`);
+    lines.push('');
+  }
+  lines.push(Object.keys(s).length ? 'Alle übrigen Wände und Decken: weiß.' : 'Alle Wände und Decken: weiß.');
+  try { await navigator.clipboard.writeText(lines.join('\n')); pnote('Malerliste kopiert.'); }
+  catch (e) { pnote('Kopieren nicht möglich.'); }
+});
+
+// Streichen im Modell
+const tip = document.createElement('div');
+tip.className = 'lbl tip'; tip.hidden = true;
+tip.append(document.createTextNode(''), document.createElement('small'));
+document.body.appendChild(tip);
+function setPaint(on) {
+  if (on && measure.on) setMeasure(false);
+  paint.on = on;
+  $('bPaint').setAttribute('aria-pressed', String(on));
+  stageEl.classList.toggle('tool', on || measure.on);
+  if (!on) { PU.uHov.value = -1; tip.hidden = true; }
+  pnote(on ? 'Fläche anklicken. Shift+Klick: alle Wände des Raums · Alt+Klick: Farbe aufnehmen · Esc: beenden.' : '');
+}
+$('bPaint').addEventListener('click', () => setPaint(!paint.on));
+function surfAt(hit) {
+  if (!hit || !hit.face) return -1;
+  const o = hit.object;
+  const m = Array.isArray(o.material) ? o.material[hit.face.materialIndex] : o.material;
+  if (!m || !m.userData.paint) return -1;
+  const n = hit.face.normal.clone().transformDirection(o.matrixWorld);
+  const ri = roomAt(hit.point.clone().addScaledVector(n, 0.08)), sd = sideOf(n);
+  return ri < 0 || sd < 0 ? -1 : ri * 5 + sd;
+}
+function paintClick(hit, e) {
+  const k = surfAt(hit);
+  if (k < 0) { pnote('Dort ist keine streichbare Wand- oder Deckenfläche (Holz, Fliesen, Möbel, Laibungen und Außenwände bleiben).'); return; }
+  if (e.altKey) {
+    paint.brush = curS()[surfKey(k)] || 'w';
+    renderPaintUI();
+    pnote(`Farbe aufgenommen: ${colName(paint.brush)} (${surfName(k)}).`);
+    return;
+  }
+  const ri = Math.floor(k / 5);
+  const keys = e.shiftKey ? wallKeys(ri) : [surfKey(k)];
+  mutate(() => setSurfs(keys, paint.brush));
+  pnote(`${e.shiftKey ? ROOMS[ri].n + ' · alle Wände' : surfName(k)}: ${colName(paint.brush)}`);
+}
+let paintMove = null;
+renderer.domElement.addEventListener('pointermove', (e) => { if (paint.on && (!press || press.moved < 4)) paintMove = e; });
+renderer.domElement.addEventListener('pointerleave', () => { paintMove = null; if (paint.on) { PU.uHov.value = -1; tip.hidden = true; } });
+function paintHover() {
+  if (!paint.on || !paintMove) return;
+  const e = paintMove;
+  paintMove = null;
+  const k = surfAt(pointerHit(e));
+  PU.uHov.value = k;
+  tip.hidden = k < 0;
+  if (k < 0) return;
+  tip.firstChild.textContent = surfName(k);
+  tip.lastChild.textContent = (ROOMS[Math.floor(k / 5)].l === 'OG' ? 'OG' : 'EG') + ' · jetzt ' + colName(curS()[surfKey(k)] || 'w');
+  tip.style.left = e.clientX + 'px';
+  tip.style.top = e.clientY + 'px';
+  tip.style.transform = `translate(${e.clientX > innerWidth - 240 ? 'calc(-100% - 14px)' : '14px'}, ${e.clientY > innerHeight - 70 ? 'calc(-100% - 12px)' : '16px'})`;
+}
+
+try { const s = localStorage.getItem(PAINT_KEY); if (s) loadPaint(JSON.parse(s)); } catch (e) { /* ungültiger Speicher: neu beginnen */ }
+applyPaint();
+renderPaintUI();
+
 // ---------- Zeiger: Klick (ohne Ziehen) misst oder geht, Ziehen im Begehen-Modus schaut sich um ----------
 let press = null;
 renderer.domElement.addEventListener('pointerdown', (e) => {
@@ -2310,7 +2809,9 @@ const endPress = (e) => {
   press = null;
   if (!click) return;
   const hit = pointerHit(e);
-  if (measure.on) {
+  if (paint.on) {
+    if (e.button === 0) paintClick(hit, e);
+  } else if (measure.on) {
     if (!hit) return;
     if (measure.pts.length === 2) measure.pts.length = 0;
     measure.pts.push(hit.point.clone());
@@ -2332,10 +2833,12 @@ function stateString() {
   const r = (v) => Math.round(v * 100) / 100, p = camera.position, t = controls.target;
   const parts = ['c=' + [p.x, p.y, p.z].map(r).join(','), 'f=' + FLAGS.map(([, k]) => state[k] ? 1 : 0).join(''), 's=' + sunState.month + ',' + sunState.hour];
   parts.push(walk.on ? 'w=' + r(walk.yaw) + ',' + r(walk.pitch) : 't=' + [t.x, t.y, t.z].map(r).join(','));
+  if (hasPaint()) parts.push('p=' + encodePaint());
   return parts.join('&');
 }
 function applyStateString(str) {
-  const q = Object.fromEntries(str.split('&').map((kv) => kv.split('=')));
+  const q = Object.fromEntries(str.split('&').map((kv) => { const i = kv.indexOf('='); return i < 0 ? [kv, ''] : [kv.slice(0, i), kv.slice(i + 1)]; }));
+  if (q.p && decodePaint(q.p)) { paint.undo.length = 0; commitPaint(); }
   const nums = (v) => (v || '').split(',').map(Number);
   if (q.f && q.f.length >= 6 && q.f.length <= FLAGS.length) {   // ältere Links haben weniger Schalter
     FLAGS.slice(0, q.f.length).forEach(([id, k], i) => { state[k] = q.f[i] === '1'; document.getElementById(id).checked = state[k]; });
@@ -2366,7 +2869,7 @@ setInterval(() => {
 }, 700);
 document.getElementById('bLink').addEventListener('click', async () => {
   const url = location.href.split('#')[0] + '#' + stateString();
-  try { await navigator.clipboard.writeText(url); note('Link mit dieser Ansicht kopiert.'); }
+  try { await navigator.clipboard.writeText(url); note(hasPaint() ? 'Link mit dieser Ansicht und den Wandfarben kopiert.' : 'Link mit dieser Ansicht kopiert.'); }
   catch (e) { note('Kopieren nicht möglich. Bitte die Adresse aus der Adresszeile kopieren.'); }
 });
 
@@ -2420,6 +2923,7 @@ renderer.setAnimationLoop((now) => {
   renderFrame();
   placeLabels();
   placeMeasure();
+  paintHover();
 });
 </script>
 
