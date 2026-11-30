@@ -150,7 +150,11 @@ input[type="color"] { width: 38px; height: 30px; padding: 1px; border: 1px solid
           <button type="button" id="v-stove" data-view="stove" aria-pressed="false">Grundofen</button>
           <button type="button" id="v-entry" data-view="entry" aria-pressed="false">Eingang &amp; Treppe</button>
           <button type="button" id="v-garden" data-view="garden" aria-pressed="false">Gartenzimmer</button>
+          <button type="button" id="v-guest" data-view="guest" aria-pressed="false">Büro / Gast</button>
           <button type="button" id="v-og" data-view="og" aria-pressed="false">OG-Übersicht</button>
+          <button type="button" id="v-child" data-view="child" aria-pressed="false">Kind</button>
+          <button type="button" id="v-hall" data-view="hall" aria-pressed="false">Diele 03</button>
+          <button type="button" id="v-work" data-view="work" aria-pressed="false">Arbeiten</button>
           <button type="button" id="v-bedroom" data-view="bedroom" aria-pressed="false">Schlafen</button>
           <button type="button" id="v-bath" data-view="bath" aria-pressed="false">Masterbad</button>
           <button type="button" id="v-ext" data-view="ext" aria-pressed="false">Außen Süd (Feld)</button>
@@ -2205,7 +2209,11 @@ const views = {
   kitchen: [V(1290, 765, 1.65), V(1560, 630, 0.9)],
   entry: [V(1262, 1060, LOW + 1.65), V(1296, 880, 0.35)],
   garden: [V(1425, 1055, 1.65), V(1630, 870, 1.0)],
+  guest: [V(945, 916, 1.65), V(1140, 1062, 0.9)],
   og: () => [V(1760, 1330, state.H + DECKE + 9), V(1286, 811, state.H + DECKE)],
+  child: () => [V(1135, 762, state.H + DECKE + 1.65), V(935, 565, state.H + DECKE + 0.8)],
+  hall: () => [V(1375, 835, state.H + DECKE + 1.65), V(1175, 565, state.H + DECKE + 0.8)],
+  work: () => [V(1630, 712, state.H + DECKE + 1.65), V(1415, 562, state.H + DECKE + 0.8)],
   bedroom: () => [V(1610, 765, state.H + DECKE + 1.65), V(1470, 985, state.H + DECKE + 0.6)],
   bath: () => [V(1095, 870, state.H + DECKE + 1.65), V(980, 1040, state.H + DECKE + 0.6)],
   ext: () => [V(1300, 516.6 - 15.5 * PT, BASE + 1.7), V(1300, 516.6, 3.6)],
